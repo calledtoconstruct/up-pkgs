@@ -1,0 +1,52 @@
+# Maintainer: Up Linux
+
+pkgname=localsend
+pkgver=1.19.0
+pkgrel=1
+pkgdesc='An open source cross-platform alternative to AirDrop'
+url=https://github.com/localsend/localsend
+arch=('x86_64' 'aarch64')
+license=('Apache-2.0')
+depends=('fuse2' 'xdg-user-dirs' 'libayatana-appindicator' 'libayatana-indicator')
+provides=('localsend')
+conflicts=('localsend-bin')
+replaces=('localsend-bin')
+options=('!debug')
+source_x86_64=("${url}/releases/download/v${pkgver}/LocalSend-${pkgver}-linux-x86-64.deb")
+source_aarch64=("${url}/releases/download/v${pkgver}/LocalSend-${pkgver}-linux-arm-64.deb")
+sha256sums_x86_64=('f2cc2d1f8a2542799576e4c1cc61ed1f35c6a7dba2f375870e8500eab6fbfe66')
+sha256sums_aarch64=('8a54f1dc0f70ef4d9fa3037a29e8713d5580c461675fae9a5ba59b39010513c3')
+
+prepare() {
+	tar -xf data.tar.zst
+	if [[ $CARCH == aarch64 ]]; then
+		_desktop="localsend_app.desktop"
+	else
+		_desktop="org.localsend.localsend_app.desktop"
+	fi
+	printf '%s\n' "$_desktop" > desktop-name.txt
+}
+
+build() {
+	_desktop=$(cat desktop-name.txt)
+	sed -i -E "s|Exec=localsend_app|Exec=localsend|" "${srcdir}/usr/share/applications/${_desktop}"
+	sed -i -E 's/^Icon=.+/Icon=localsend/' "${srcdir}/usr/share/applications/${_desktop}"
+}
+
+package() {
+	_desktop=$(cat desktop-name.txt)
+	install -Dm644 "${srcdir}/usr/share/applications/${_desktop}" "${pkgdir}/usr/share/applications/localsend.desktop"
+
+	install -dm755 "${pkgdir}/usr/share/icons/"
+	cp -a "${srcdir}/usr/share/icons" "${pkgdir}/usr/share"
+	for res in "128x128" "256x256"; do
+		mv "${pkgdir}/usr/share/icons/hicolor/${res}/apps/localsend_app.png" "${pkgdir}/usr/share/icons/hicolor/${res}/apps/localsend.png"
+	done
+
+	install -dm755 "${pkgdir}/opt/localsend/"
+	cp -a "${srcdir}/opt/localsend_app/." "${pkgdir}/opt/localsend"
+	mv "${pkgdir}/opt/localsend/localsend_app" "${pkgdir}/opt/localsend/localsend"
+
+	install -dm755 "${pkgdir}/usr/bin"
+	ln -s /opt/localsend/localsend "${pkgdir}/usr/bin/localsend"
+}

@@ -1,0 +1,7 @@
+src/
+pkg/
+repo/
+*.pkg.tar.*
+*.tar.gz
+*.tar.zst
+*.deb
