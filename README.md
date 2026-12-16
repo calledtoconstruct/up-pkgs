@@ -11,6 +11,8 @@ SigLevel = Never
 
 `$arch` is `x86_64` or `aarch64`. Pacman expands it.
 
+The x86_64 release carries `xautolock`, `localsend`, `cliamp`, and `upquick`. `upquick` is x86_64 only.
+
 ## Build
 
 Rootless podman:
