@@ -10,7 +10,7 @@ license=('unknown')
 depends=('qt6-base' 'quickjs-ng' 'libpulse' 'libxcb')
 makedepends=('git' 'qt6-base')
 options=('!debug')
-_commit='53a4385c086efa363cd60ceefa7d9377652c14c0'
+_commit='a4a3565a71858cfc24523fd58da251578e218052'
 source=("git+https://github.com/calledtoconstruct/upquick.git#commit=${_commit}")
 sha256sums=('SKIP')
 
