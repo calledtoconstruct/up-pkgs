@@ -1,7 +1,7 @@
 # Maintainer: Up Linux
-# The bar shipped with Up Linux 0.6.2. There is no upstream version tag.
+# The bar shipped with Up Linux 0.6.3. There is no upstream version tag.
 pkgname=upquick
-pkgver=0.6.2
+pkgver=0.6.3
 pkgrel=1
 pkgdesc='The Up Linux status bar'
 arch=('x86_64')
@@ -10,7 +10,7 @@ license=('unknown')
 depends=('qt6-base' 'quickjs-ng' 'libpulse' 'libxcb')
 makedepends=('git' 'qt6-base')
 options=('!debug')
-_commit='f747b2ac2a08526967786943ae18b16d8ffc8bb8'
+_commit='956c968fdc09b0af47953fb539e2034adb26e78b'
 source=("git+https://github.com/calledtoconstruct/upquick.git#commit=${_commit}")
 sha256sums=('SKIP')
 
