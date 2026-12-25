@@ -6,8 +6,11 @@ packages are published as a GitHub release, one release per architecture.
 ```
 [up-pkgs]
 Server = https://github.com/calledtoconstruct/up-pkgs/releases/download/$arch
-SigLevel = Never
+SigLevel = Required
 ```
+
+Packages and the database are signed. Up installs the public key from
+`configs/keys/up-pkgs.asc` and locally signs it with `pacman-key`.
 
 `$arch` is `x86_64` or `aarch64`. Pacman expands it.
 
