@@ -16,6 +16,8 @@ Packages and the database are signed. Up installs the public key from
 
 The x86_64 release carries `xautolock`, `localsend`, `cliamp`, and `upquick`. `upquick` is x86_64 only.
 
+Each package's `license=` names that upstream project's license.
+
 ## Build
 
 Rootless podman:
