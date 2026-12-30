@@ -14,7 +14,7 @@ Packages and the database are signed. Up installs the public key from
 
 `$arch` is `x86_64` or `aarch64`. Pacman expands it.
 
-The x86_64 release carries `xautolock`, `localsend`, `cliamp`, and `upquick`. `upquick` is x86_64 only.
+The x86_64 release carries `xautolock`, `localsend`, `cliamp`, `yay`, and `upquick`. `upquick` is x86_64 only.
 
 Each package's `license=` names that upstream project's license.
 

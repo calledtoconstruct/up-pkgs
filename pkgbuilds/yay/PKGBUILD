@@ -1,0 +1,21 @@
+# Maintainer: Up Linux
+
+pkgname=yay
+pkgver=13.1.0
+pkgrel=1
+pkgdesc='Yet another yogurt. Pacman wrapper and AUR helper written in go.'
+arch=('x86_64' 'aarch64')
+url='https://github.com/Jguer/yay'
+license=('GPL-3.0-or-later')
+depends=('pacman' 'git')
+options=('!debug')
+source_x86_64=("https://github.com/Jguer/yay/releases/download/v${pkgver}/yay_${pkgver}_x86_64.tar.gz")
+source_aarch64=("https://github.com/Jguer/yay/releases/download/v${pkgver}/yay_${pkgver}_aarch64.tar.gz")
+sha256sums_x86_64=('18acab0ff3aa3927eba21cd774bac52cfd6dd366dc68b0d1a12b10120190cd3c')
+sha256sums_aarch64=('be9bde82b0ae601365bf38515a4bfe60840a0b9945994cc8631a974c0492aa2c')
+
+package() {
+	cd "$srcdir/yay_${pkgver}_${CARCH}"
+	install -Dm755 yay "$pkgdir/usr/bin/yay"
+	install -Dm644 yay.8 "$pkgdir/usr/share/man/man8/yay.8"
+}
