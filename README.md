@@ -14,7 +14,7 @@ Packages and the database are signed. Up installs the public key from
 
 `$arch` is `x86_64` or `aarch64`. Pacman expands it.
 
-The x86_64 release carries `xautolock`, `localsend`, `cliamp`, `yay`, and `upquick`. `upquick` is x86_64 only.
+Each architecture release carries `xautolock`, `localsend`, `cliamp`, `yay`, and `upquick`.
 
 Each package's `license=` names that upstream project's license.
 
@@ -24,8 +24,10 @@ Rootless podman:
 
 ```bash
 bin/build-repo.sh x86_64
+bin/build-repo.sh aarch64
 ```
 
-Packages land in `repo/x86_64/`. The database files `up-pkgs.db` and
-`up-pkgs.files` are real copies, so they can be uploaded as release assets
-next to the package files.
+The x86_64 build uses the Arch Linux container. The aarch64 build uses an
+Arch Linux ARM container. Packages land in `repo/<arch>/`. The database
+files `up-pkgs.db` and `up-pkgs.files` are real copies, so they can be
+uploaded as release assets next to the package files.

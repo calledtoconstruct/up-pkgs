@@ -27,12 +27,27 @@ OUT="$ROOT/repo/$ARCH"
 rm -rf "$OUT"
 mkdir -p "$OUT"
 
+IMAGE=docker.io/archlinux/archlinux:base-devel
+PLATFORM=linux/amd64
+if [ "$ARCH" = aarch64 ]; then
+	# The official Arch image is x86_64. This one is Arch Linux ARM.
+	IMAGE=docker.io/menci/archlinuxarm:latest
+	PLATFORM=linux/arm64
+fi
+
 podman run --rm --network=host \
+	--platform "$PLATFORM" \
 	-v "$ROOT:/work:Z" \
 	-e "UP_ARCH=$ARCH" \
-	docker.io/archlinux/archlinux:base-devel \
+	"$IMAGE" \
 	bash -lc '
 set -euo pipefail
+# qemu-user does not provide Landlock, and pacman 7 refuses to sync without it.
+if [ "$UP_ARCH" = aarch64 ]; then
+  sed -i "s/^#DisableSandboxFilesystem/DisableSandboxFilesystem/; s/^#DisableSandboxSyscalls/DisableSandboxSyscalls/" /etc/pacman.conf
+  # Arch Linux ARM still defaults to .pkg.tar.xz. The repository publishes .pkg.tar.zst.
+  sed -i "s/^PKGEXT=.*/PKGEXT='.pkg.tar.zst'/" /etc/makepkg.conf
+fi
 pacman -Syu --noconfirm --needed base-devel sudo
 useradd -m builder
 echo "builder ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/builder
@@ -41,13 +56,35 @@ cp -a /work/pkgbuilds /home/builder/pkgbuilds
 chown -R builder:builder /home/builder/pkgbuilds
 mkdir -p /home/builder/out
 chown builder:builder /home/builder/out
+# qemu-user does not honor the sudo setuid bit, so root installs the build deps.
+MAKEPKG_FLAGS=-sfC
+if [ "$UP_ARCH" = aarch64 ]; then
+  MAKEPKG_FLAGS=-fC
+  for d in /home/builder/pkgbuilds/*; do
+    deps=$(
+      set +u
+      depends=()
+      makedepends=()
+      depends_aarch64=()
+      makedepends_aarch64=()
+      # shellcheck disable=SC1091
+      source "$d/PKGBUILD"
+      printf "%s\n" "${depends[@]}" "${makedepends[@]}" "${depends_aarch64[@]}" "${makedepends_aarch64[@]}"
+    )
+    deps=$(printf "%s\n" "$deps" | sed "/^$/d")
+    if [ -n "$deps" ]; then
+      # shellcheck disable=SC2086
+      pacman -S --noconfirm --needed --asdeps $deps
+    fi
+  done
+fi
 su - builder -s /bin/bash -c "
 set -euo pipefail
 cd /home/builder
 for d in pkgbuilds/*; do
   name=\$(basename \"\$d\")
   echo \"==> \$name\"
-  (cd \"\$d\" && makepkg -sfC --noconfirm)
+  (cd \"\$d\" && makepkg $MAKEPKG_FLAGS --noconfirm)
   cp \"\$d\"/*.pkg.tar.zst /home/builder/out/
 done
 "
